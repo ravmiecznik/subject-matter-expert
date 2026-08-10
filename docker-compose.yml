@@ -1,0 +1,50 @@
+name: subject-matter-expert
+
+# Shared build and runtime settings. Both services run the same image; `expert`
+# is the long-running MCP server, `cli` is a throwaway container for ingesting
+# and querying.
+x-sme-common: &sme-common
+  build:
+    context: .
+    args:
+      INSTALL_EMBEDDINGS: ${INSTALL_EMBEDDINGS:-true}
+  image: subject-matter-expert:latest
+  environment:
+    # The web app hosts every subject found under the root, one MCP endpoint
+    # each. SME_DATA points the single-index CLI commands at one of them.
+    SME_DATA_ROOT: /data
+    SME_DOCUMENTS: /documents
+    SME_DATA: /data/${SME_SUBJECT:-default}
+    SME_TOKEN: ${SME_TOKEN:-}
+    SME_EMBEDDING_MODEL: ${SME_EMBEDDING_MODEL:-BAAI/bge-small-en-v1.5}
+    SME_CHUNK_WORDS: ${SME_CHUNK_WORDS:-320}
+    SME_CHUNK_OVERLAP: ${SME_CHUNK_OVERLAP:-64}
+    HF_HOME: /models
+  volumes:
+    - ./data:/data
+    - ./documents:/documents
+    - models:/models
+
+services:
+  # UI at http://localhost:8000/ , MCP at http://localhost:8000/mcp/<subject>
+  expert:
+    <<: *sme-common
+    container_name: subject-matter-expert
+    restart: unless-stopped
+    # Loopback by default: the index contains your documents' text, so do not
+    # publish it to the network without setting SME_TOKEN (and ideally TLS).
+    ports:
+      - "${SME_BIND:-127.0.0.1}:${SME_PORT:-8000}:8000"
+    command: ["web", "--host", "0.0.0.0", "--port", "8000"]
+
+  # Optional one-shot commands; the UI covers the same ground.
+  #   docker compose run --rm cli ingest /documents/book.pdf --subject groovy
+  #   docker compose run --rm cli search "closure delegate" -n 3
+  #   docker compose run --rm cli status
+  cli:
+    <<: *sme-common
+    profiles: ["tools"]
+    restart: "no"
+
+volumes:
+  models:

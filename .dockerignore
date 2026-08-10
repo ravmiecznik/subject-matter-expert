@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+**/__pycache__/
+*.pyc
+*.egg-info/
+data/
+documents/
+models/
+*.pdf
+.env
+.git/
+.gitignore
+HOW-IT-WORKS.md
+mcp.example.json

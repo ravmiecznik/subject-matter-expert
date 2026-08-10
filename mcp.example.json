@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "groovy-expert": {
+      "command": "python",
+      "args": ["-m", "subject_matter_expert", "serve"],
+      "cwd": "/path/to/subject-matter-expert",
+      "env": {
+        "SME_DATA": "/path/to/subject-matter-expert/data/groovy"
+      }
+    },
+    "groovy-expert-docker": {
+      "url": "http://127.0.0.1:8000/mcp/groovy",
+      "headers": {
+        "Authorization": "Bearer replace-with-SME_TOKEN"
+      }
+    }
+  }
+}

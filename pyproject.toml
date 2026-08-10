@@ -1,0 +1,32 @@
+[project]
+name = "subject-matter-expert"
+version = "0.2.0"
+description = "Turn PDFs and text files into a subject-matter-expert MCP server"
+requires-python = ">=3.10"
+dependencies = [
+    "mcp>=1.2.0",
+    "pymupdf>=1.24.0",
+    "numpy>=1.24",
+    "starlette>=0.37",
+    "uvicorn>=0.30",
+    "python-multipart>=0.0.9",
+]
+
+[project.optional-dependencies]
+embeddings = [
+    "sentence-transformers>=3.0.0",
+]
+
+[project.scripts]
+subject-matter-expert = "subject_matter_expert.__main__:main"
+sme = "subject_matter_expert.__main__:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["subject_matter_expert*"]
+
+[tool.setuptools.package-data]
+"subject_matter_expert.web" = ["static/*"]

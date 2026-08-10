@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+data/
+*.pdf
+.env
+documents/
+models/
+.agents/

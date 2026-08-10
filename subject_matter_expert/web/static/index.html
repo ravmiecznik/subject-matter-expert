@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subject Matter Expert</title>
+<link rel="stylesheet" href="/static/app.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">SME</span>
+    <div>
+      <h1>Subject Matter Expert</h1>
+      <p class="muted">Document indexes served to AI agents over MCP</p>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <span id="conn" class="pill pill-idle">connecting…</span>
+    <button id="token-btn" class="ghost" type="button" hidden>Set token</button>
+  </div>
+</header>
+
+<main>
+  <!-- Dashboard -->
+  <section id="view-dashboard">
+    <div class="grid">
+      <div class="card span-2">
+        <h2>Add documents</h2>
+        <p class="muted">
+          Drop PDFs, Markdown, or text files to build an index. Each subject becomes its own
+          MCP endpoint that agents can connect to.
+        </p>
+        <form id="ingest-form">
+          <div id="dropzone" class="dropzone" tabindex="0">
+            <input id="file-input" type="file" multiple hidden>
+            <div class="dropzone-inner">
+              <span class="dz-icon">↥</span>
+              <p><strong>Drop files here</strong> or click to browse</p>
+              <p class="muted small" id="formats">pdf, md, txt, rst, adoc</p>
+            </div>
+          </div>
+          <ul id="filelist" class="filelist"></ul>
+
+          <div class="field-row">
+            <label class="field">
+              <span>Subject <em>required</em></span>
+              <input id="subject" name="subject" placeholder="groovy" autocomplete="off" required>
+              <small class="muted">Lowercase; used in tool names and the MCP URL.</small>
+            </label>
+            <label class="field">
+              <span>Title</span>
+              <input id="title" name="title" placeholder="groovy.pdf" autocomplete="off">
+              <small class="muted">Shown in citations. Guessed from the filename if blank.</small>
+            </label>
+          </div>
+          <label class="field">
+            <span>Description</span>
+            <input id="description" name="description" placeholder="Groovy language notes" autocomplete="off">
+          </label>
+          <label class="checkline">
+            <input id="embeddings" type="checkbox" checked>
+            <span>Semantic search <small class="muted">(embeddings; slower to build, much better recall)</small></span>
+          </label>
+
+          <div class="actions">
+            <button id="ingest-btn" class="primary" type="submit">Build index</button>
+            <span id="ingest-note" class="muted small"></span>
+          </div>
+        </form>
+
+        <div id="job" class="job" hidden>
+          <div class="job-head">
+            <span class="spinner" id="job-spinner"></span>
+            <strong id="job-title">Indexing…</strong>
+            <span id="job-elapsed" class="muted small"></span>
+          </div>
+          <pre id="job-log" class="joblog"></pre>
+        </div>
+      </div>
+
+      <div class="card span-2">
+        <div class="card-head">
+          <h2>Indexes</h2>
+          <button id="refresh" class="ghost" type="button">Refresh</button>
+        </div>
+        <div id="subjects" class="subjects"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Subject detail -->
+  <section id="view-subject" hidden>
+    <button id="back" class="ghost back" type="button">← All indexes</button>
+    <div class="detail-head">
+      <div>
+        <h2 id="d-title">…</h2>
+        <p class="muted" id="d-sub"></p>
+      </div>
+      <div class="endpoint">
+        <span class="muted small">MCP endpoint</span>
+        <code id="d-endpoint">…</code>
+        <button class="ghost small" id="copy-endpoint" type="button">Copy</button>
+      </div>
+    </div>
+
+    <div id="d-stats" class="stats"></div>
+
+    <div class="card">
+      <h3>Search this index</h3>
+      <form id="search-form" class="searchbar">
+        <input id="q" placeholder="e.g. how does the closure delegate work" autocomplete="off">
+        <label class="checkline inline">
+          <input id="prefer-code" type="checkbox">
+          <span class="small">Prefer code</span>
+        </label>
+        <button class="primary" type="submit">Search</button>
+      </form>
+      <div id="results" class="results"></div>
+    </div>
+
+    <div class="card">
+      <h3>Contents</h3>
+      <div id="d-contents" class="contents"></div>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast" hidden></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
