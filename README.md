@@ -1,7 +1,7 @@
 # subject-matter-expert
 
 Turn a pile of documents into a **subject-matter-expert MCP server**. Point it at PDFs,
-Markdown, or plain text; it builds a searchable index and exposes retrieval tools that return
+Word documents, Markdown, or plain text; it builds a searchable index and exposes retrieval tools that return
 passages with citations, so any MCP-capable agent can ground its answers in *your* material
 instead of its memory.
 
@@ -15,7 +15,7 @@ reasoning. See [HOW-IT-WORKS.md](HOW-IT-WORKS.md) for the design rationale.
 ## How it works
 
 ```
-your documents (.pdf, .md, .txt, .rst, .adoc)
+your documents (.pdf, .docx, .md, .txt, .rst, .adoc)
       |  ingest: outline/headings -> sections -> overlapping chunks
       v
 data/index.sqlite3        FTS5 keyword index + 384-dim vectors + identity
@@ -28,10 +28,11 @@ There are two ways to run it. `serve` exposes one index over a single MCP endpoi
 what you want for a local stdio setup. `web` (used by the Docker image) serves a management UI
 *and* one MCP endpoint per subject from the same port — see [Run with Docker](#run-with-docker).
 
-Chunk boundaries follow the document's own structure — a PDF outline, or Markdown/RST/AsciiDoc
-headings — so every passage knows its chapter, section, and position. PDFs cite pages; text
-files cite line numbers. Front matter and back-of-book indexes are skipped, because a book
-index is a bag of every term in the book and wrecks keyword search.
+Chunk boundaries follow the document's own structure — a PDF outline, Word heading styles, or
+Markdown/RST/AsciiDoc headings — so every passage knows its chapter, section, and position.
+PDFs cite pages; text and Word files cite line/paragraph numbers. Front matter and
+back-of-book indexes are skipped, because a book index is a bag of every term in the book and
+wrecks keyword search.
 
 Retrieval is hybrid. BM25 catches exact names (`MarkupBuilder`, `?.`), vectors catch
 paraphrases ("how do I stop null checks blowing up"), and reciprocal rank fusion merges the two
@@ -75,6 +76,7 @@ first run downloads the embedding model (~130 MB). For a fast, dependency-light 
 | Format | Structure from | Citations use |
 |--------|----------------|---------------|
 | `.pdf` | the PDF outline, falling back to per-page units | printed page numbers |
+| `.docx` | Word heading styles (`Heading 1`…), tables kept in order | paragraph numbers |
 | `.md`, `.markdown` | ATX (`##`) and setext headings, fenced code preserved | line numbers |
 | `.rst` | underlined headings, discovered in order of appearance | line numbers |
 | `.adoc` | `==` headings | line numbers |
@@ -349,6 +351,7 @@ subject_matter_expert/
   sources/
     base.py      shared Unit/Line/Chunk model, outline flattening, windowing
     pdf.py       PDF outline extraction
+    docx.py      Word heading-style extraction
     text.py      Markdown / RST / AsciiDoc / plain text heading recovery
   store.py       SQLite schema, FTS5 queries, citations
   embeddings.py  optional sentence-transformers wrapper
