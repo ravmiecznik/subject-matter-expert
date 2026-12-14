@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from .. import config
-from . import pdf, text
+from . import docx, pdf, text
 from .base import Chunk, Line, Unit, window_unit
 
 __all__ = ["Chunk", "Line", "Unit", "collect_sources", "extract_units", "chunk_sources"]
@@ -45,6 +45,8 @@ def extract_units(path: Path) -> list[Unit]:
     """Extract titled units from one source file."""
     if path.suffix.lower() in config.PDF_SUFFIXES:
         return pdf.extract(path)
+    if path.suffix.lower() in config.DOCX_SUFFIXES:
+        return docx.extract(path)
     return text.extract(path)
 
 
