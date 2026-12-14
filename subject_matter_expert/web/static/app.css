@@ -170,6 +170,14 @@ input:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent)
 .result .cite { font-size: .82rem; color: var(--accent); margin-bottom: .4rem; display: flex; justify-content: space-between; gap: 1rem; }
 .result pre { margin: 0; white-space: pre-wrap; font-size: .84rem; color: #c9d4df; max-height: 260px; overflow: auto; }
 
+.doc-list { display: grid; gap: 0; }
+.doc-row {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
+  padding: .55rem 0; border-bottom: 1px solid var(--line);
+}
+.doc-row:last-child { border-bottom: none; }
+.doc-name { font-size: .9rem; word-break: break-word; min-width: 0; }
+
 .contents { max-height: 420px; overflow: auto; }
 .chapter { border-bottom: 1px solid var(--line); padding: .5rem 0; }
 .chapter:last-child { border-bottom: none; }

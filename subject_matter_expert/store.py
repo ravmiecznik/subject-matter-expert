@@ -372,6 +372,32 @@ def documents(conn: sqlite3.Connection) -> list[str]:
     ]
 
 
+def document_stats(conn: sqlite3.Connection) -> list[dict[str, Any]]:
+    """Per-source document counts for chunks, words, and sections."""
+    by_doc: dict[str, dict[str, int]] = {}
+    for row in conn.execute(
+        "SELECT document, COUNT(*) AS chunks, SUM(word_count) AS words "
+        "FROM chunks WHERE document IS NOT NULL GROUP BY document ORDER BY document"
+    ):
+        by_doc[row["document"]] = {
+            "chunks": row["chunks"] or 0,
+            "words": row["words"] or 0,
+            "sections": 0,
+        }
+    for row in conn.execute(
+        "SELECT document, COUNT(*) AS sections FROM units "
+        "WHERE document IS NOT NULL GROUP BY document"
+    ):
+        name = row["document"]
+        if name not in by_doc:
+            by_doc[name] = {"chunks": 0, "words": 0, "sections": 0}
+        by_doc[name]["sections"] = row["sections"] or 0
+    return [
+        {"document": name, **counts}
+        for name, counts in sorted(by_doc.items(), key=lambda item: item[0])
+    ]
+
+
 def list_chapters(conn: sqlite3.Connection) -> list[dict[str, Any]]:
     """Return chapter outlines aggregated from stored units."""
     rows = conn.execute(
