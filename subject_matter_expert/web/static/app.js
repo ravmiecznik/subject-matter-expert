@@ -292,6 +292,23 @@ async function openSubject(name) {
       .map(([k, n]) => `<div class="stat"><div class="n">${escape(n)}</div><div class="k">${k}</div></div>`)
       .join("");
 
+    const docStats = data.document_stats || [];
+    $("d-documents").innerHTML = docStats.length
+      ? docStats
+          .map((d) => {
+            const counts = [
+              plural(d.chunks || 0, "passage"),
+              plural(d.sections || 0, "section"),
+              plural(d.words || 0, "word"),
+            ].join(", ");
+            return `<div class="doc-row">
+                <span class="doc-name">${escape(d.document || "")}</span>
+                <span class="muted small">${escape(counts)}</span>
+              </div>`;
+          })
+          .join("")
+      : `<div class="empty">No documents indexed.</div>`;
+
     const chapters = data.chapters || [];
     const sections = data.toc || [];
     $("d-contents").innerHTML = chapters.length

@@ -90,6 +90,7 @@ def create_app(
             {
                 # `sections` stays the count from stats; `toc` carries the listing.
                 **registry.summary(name),
+                "document_stats": store.document_stats(conn),
                 "chapters": store.list_chapters(conn),
                 "toc": store.list_sections(conn)[:400],
             }
